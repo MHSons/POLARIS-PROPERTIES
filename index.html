@@ -55,7 +55,7 @@
 
     .view { display: none; }
     .view.active { display: block; }
-    .layout { display: grid; grid-template-columns: 370px 1fr; gap: 18px; align-items: start; }
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
     .panel {
       background: var(--card); border: 1px solid var(--line); border-radius: 12px;
       padding: 18px; box-shadow: 0 4px 14px rgba(9, 44, 92, 0.04);
@@ -83,13 +83,22 @@
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
 
+    .sig-pad-wrap {
+      border: 1.5px dashed var(--line); border-radius: 8px; background: #f8fafc;
+      padding: 6px; margin-top: 4px;
+    }
+    #sigPad {
+      width: 100%; height: 84px; display: block; background: #fff; border-radius: 6px;
+      touch-action: none; cursor: crosshair;
+    }
+
     .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .p-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
     .p-thumb { height: 125px; background: linear-gradient(135deg, #092c5c, #1d4ed8); display: flex; align-items: flex-end; padding: 10px 12px; color: #fff; background-size: cover; background-position: center; }
     .p-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
     .p-price { font-size: 1.02rem; font-weight: 800; color: var(--navy); }
     .p-meta { font-size: 0.78rem; color: var(--muted); }
-    .p-foot { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; }
+    .p-foot { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
 
     .pill { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .s-Available { background: #dbeafe; color: #1e40af; }
@@ -104,7 +113,7 @@
 
     /* Detailed Corporate Receipt */
     .receipt {
-      max-width: 680px; margin: 0 auto; border: 2px solid var(--navy); border-radius: 12px;
+      max-width: 700px; margin: 0 auto; border: 2px solid var(--navy); border-radius: 12px;
       overflow: hidden; background: #fff; position: relative;
       box-shadow: 0 12px 30px rgba(9, 44, 92, 0.1);
     }
@@ -135,14 +144,14 @@
       margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end;
     }
     .sig-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; padding-top: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; padding-top: 8px;
     }
     .sig-box { text-align: center; font-size: 0.78rem; color: var(--muted); }
     .sig-line {
-      border-top: 1.5px solid var(--ink); height: 42px; margin-bottom: 6px;
-      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
-      font-size: 0.7rem; color: #94a3b8;
+      border-bottom: 1.5px solid var(--ink); height: 54px; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
+    .sig-line img { max-height: 50px; max-width: 100%; object-fit: contain; }
     .qr-wrap { text-align: center; }
     .rec-foot {
       background: #f8fafc; border-top: 1px solid var(--line); padding: 10px 22px;
@@ -279,6 +288,16 @@
               <div><label for="rTotal">Total Deal (PKR)</label><input type="number" id="rTotal" min="0" placeholder="0" /></div>
               <div><label for="rAmt">Received (PKR)</label><input type="number" id="rAmt" required min="1" placeholder="500000" /></div>
             </div>
+
+            <label>Customer Digital Signature</label>
+            <div class="sig-pad-wrap">
+              <canvas id="sigPad" width="330" height="84"></canvas>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                <small style="color:var(--muted);">Sign above before generating</small>
+                <button class="btn btn-soft btn-xs" type="button" id="clearSig">Clear Sign</button>
+              </div>
+            </div>
+
             <button class="btn btn-primary" type="submit">Generate Detailed QR Receipt</button>
           </form>
         </div>
@@ -328,11 +347,11 @@
               <div class="rec-bottom">
                 <div class="sig-row">
                   <div class="sig-box">
-                    <div class="sig-line">Customer Signature</div>
+                    <div class="sig-line" id="dSigBox"><span style="font-size:0.7rem;color:#94a3b8;">Customer Signature</span></div>
                     <strong id="sigClientName">Client</strong>
                   </div>
                   <div class="sig-box">
-                    <div class="sig-line">Authorized Stamp &amp; Sign</div>
+                    <div class="sig-line"><span style="font-size:0.7rem;color:#94a3b8;">Authorized Stamp &amp; Sign</span></div>
                     <strong>Polaris Properties</strong>
                   </div>
                 </div>
@@ -376,48 +395,3 @@
             <label for="ctRole">Type</label>
             <select id="ctRole"><option>Dealer / Agent</option><option>Buyer / Client</option><option>Landlord</option></select>
             <label for="ctName">Name</label><input id="ctName" required />
-            <label for="ctPhone">WhatsApp / Phone</label><input id="ctPhone" required />
-            <label for="ctArea">Area / Notes</label><input id="ctArea" />
-            <button class="btn btn-primary" type="submit">Save Contact</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-title">Directory</div>
-          <div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Name</th><th>Phone</th><th>Area</th></tr></thead><tbody id="ctTable"></tbody></table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LEDGER -->
-    <section id="view-ledger" class="view">
-      <div class="layout">
-        <div class="panel">
-          <div class="panel-title">Add Ledger Entry</div>
-          <form id="ledForm">
-            <label for="lDate">Date</label><input type="date" id="lDate" required />
-            <label for="lType">Type</label><select id="lType"><option value="IN">IN (Income)</option><option value="OUT">OUT (Expense)</option></select>
-            <label for="lDesc">Description</label><input id="lDesc" required />
-            <label for="lAmt">Amount (PKR)</label><input type="number" id="lAmt" required min="1" />
-            <button class="btn btn-primary" type="submit">Append Entry</button>
-          </form>
-        </div>
-        <div class="panel">
-          <div class="panel-title">Master Ledger (Net: <span id="netVal">0</span> PKR)</div>
-          <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead><tbody id="ledTable"></tbody></table></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const BASE = 'https://mhsons.github.io/POLARIS-PROPERTIES/';
-    const DB = {
-      get: (k) => JSON.parse(localStorage.getItem('pp_pro_' + k) || '[]'),
-      set: (k, v) => localStorage.setItem('pp_pro_' + k, JSON.stringify(v))
-    };
-    const today = () => new Date().toISOString().slice(0, 10);
-    rDate.value = today(); lDate.value = today();
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn
