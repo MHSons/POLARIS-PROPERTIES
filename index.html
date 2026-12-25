@@ -1,182 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polaris Properties — Real Estate Portal & QR Verification</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <style>
-    :root {
-      --navy: #092c5c;
-      --blue: #0f4c9c;
-      --red: #c81e1e;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #cbd5e1;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --ok: #15803d;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; }
-
-    .hd {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(9, 44, 92, 0.97); backdrop-filter: blur(8px);
-      color: #fff; border-bottom: 3px solid var(--red);
-      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-name { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
-    .brand-tag { font-size: 0.72rem; color: #cbd5e1; }
-    .hd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .subnav {
-      background: #fff; border-bottom: 1px solid var(--line); padding: 0 24px;
-      display: flex; gap: 4px; overflow-x: auto;
-    }
-    .nav-btn {
-      padding: 13px 16px; border: none; background: none; cursor: pointer;
-      font-weight: 700; font-size: 0.86rem; color: var(--muted);
-      border-bottom: 3px solid transparent; white-space: nowrap;
-    }
-    .nav-btn.active { color: var(--navy); border-bottom-color: var(--red); }
-
-    .container { max-width: 1320px; margin: 20px auto; padding: 0 20px 40px; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-    .stat {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 16px; border-left: 4px solid var(--blue);
-    }
-    .stat.danger { border-left-color: var(--red); }
-    .stat span { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .stat strong { display: block; font-size: 1.45rem; color: var(--navy); margin-top: 6px; }
-    .stat.danger strong { color: var(--red); }
-
-    .view { display: none; }
-    .view.active { display: block; }
-    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 18px; box-shadow: 0 4px 14px rgba(9, 44, 92, 0.04);
-    }
-    .panel-title {
-      font-size: 0.98rem; font-weight: 800; color: var(--navy);
-      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-
-    label { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); margin: 9px 0 4px; text-transform: uppercase; }
-    input, select {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
-      font-size: 0.87rem; background: #fff; color: var(--ink);
-    }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .btn {
-      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700;
-      font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-    }
-    .btn-primary { background: var(--navy); color: #fff; width: 100%; justify-content: center; margin-top: 14px; padding: 11px; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
-    .btn-xs { padding: 5px 9px; font-size: 0.74rem; border-radius: 6px; }
-    .btn-ok { background: var(--ok); color: #fff; }
-    .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
-
-    .sig-pad-wrap {
-      border: 1.5px dashed var(--line); border-radius: 8px; background: #f8fafc;
-      padding: 6px; margin-top: 4px;
-    }
-    #sigPad {
-      width: 100%; height: 84px; display: block; background: #fff; border-radius: 6px;
-      touch-action: none; cursor: crosshair;
-    }
-
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .p-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-    .p-thumb { height: 125px; background: linear-gradient(135deg, #092c5c, #1d4ed8); display: flex; align-items: flex-end; padding: 10px 12px; color: #fff; background-size: cover; background-position: center; }
-    .p-badge { background: rgba(9,44,92,0.85); padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
-    .p-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
-    .p-price { font-size: 1.02rem; font-weight: 800; color: var(--navy); }
-    .p-meta { font-size: 0.78rem; color: var(--muted); }
-    .p-foot { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
-
-    .pill { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .s-Available { background: #dbeafe; color: #1e40af; }
-    .s-Token { background: #fef3c7; color: #92400e; }
-    .s-Sold { background: #fee2e2; color: #991b1b; }
-    .s-Rented { background: #dcfce7; color: #166534; }
-
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-    th { background: #f8fafc; color: var(--navy); font-size: 0.74rem; text-transform: uppercase; }
-
-    .receipt {
-      max-width: 700px; margin: 0 auto; border: 2px solid var(--navy); border-radius: 12px;
-      overflow: hidden; background: #fff; position: relative;
-      box-shadow: 0 12px 30px rgba(9, 44, 92, 0.1);
-    }
-    .rec-banner {
-      background: linear-gradient(90deg, var(--navy), var(--blue));
-      color: #fff; padding: 16px 22px; border-bottom: 4px solid var(--red);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .rec-body { padding: 20px 22px; position: relative; }
-    .watermark {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      pointer-events: none; font-size: 3.4rem; font-weight: 900; letter-spacing: 8px;
-      color: rgba(9, 44, 92, 0.05); transform: rotate(-22deg); user-select: none;
-    }
-    .rec-meta {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
-      font-size: 0.82rem;
-    }
-    .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 0.87rem; }
-    .rec-item { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
-    .rec-item.full { grid-column: 1 / -1; }
-    .words-box {
-      margin-top: 12px; background: #eff6ff; border-left: 4px solid var(--navy);
-      padding: 9px 12px; font-size: 0.83rem; border-radius: 4px;
-    }
-    .rec-bottom {
-      margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end;
-    }
-    .sig-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; padding-top: 8px;
-    }
-    .sig-box { text-align: center; font-size: 0.78rem; color: var(--muted); }
-    .sig-line {
-      border-bottom: 1.5px solid var(--ink); height: 54px; margin-bottom: 6px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .sig-line img { max-height: 50px; max-width: 100%; object-fit: contain; }
-    .qr-wrap { text-align: center; }
-    .rec-foot {
-      background: #f8fafc; border-top: 1px solid var(--line); padding: 10px 22px;
-      font-size: 0.73rem; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .rec-grid, .rec-meta, .rec-bottom, .sig-row { grid-template-columns: 1fr; }
-    }
-    @media print {
-      body { background: #fff; }
-      body * { visibility: hidden; }
-      #receiptCard, #receiptCard * { visibility: visible; }
-      #receiptCard { position: fixed; inset: 10px; margin: auto; max-width: 100%; box-shadow: none; }
-      .no-print { display: none !important; }
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polaris Properties | Real Estate Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#092c5c;--blue:#1455a0;--red:#c81e1e;--bg:#f3f6fb;--ink:#142238;--muted:#718096;--line:#e1e7f0;--white:#fff;--green:#16834a;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.3px}.logo{height:38px;width:38px;background:#fff;color:var(--navy);border-radius:10px;display:grid;place-items:center;font-size:22px}.brand small{display:block;font-size:10px;color:#cbd5e1;font-weight:500;letter-spacing:1.4px;margin-top:3px}
+.topright{display:flex;gap:9px;align-items:center}.wrap{display:flex;min-height:calc(100vh - 68px)}aside{width:235px;background:#fff;border-right:1px solid var(--line);padding:20px 12px;flex-shrink:0}.navlabel{font-size:10px;color:#9aa6b6;font-weight:800;letter-spacing:1.3px;padding:10px 12px}.nav{width:100%;border:0;background:transparent;text-align:left;padding:11px 13px;border-radius:9px;color:#536277;font-weight:650;margin:2px 0;display:flex;gap:12px;align-items:center}.nav:hover,.nav.active{background:#eaf1fb;color:var(--navy)}.nav.active{box-shadow:inset 3px 0 var(--red)}
+main{padding:26px;width:calc(100% - 235px);max-width:1600px;margin:0 auto}.pagehead{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px;flex-wrap:wrap}.pagehead h1{margin:0;color:var(--navy);font-size:24px}.pagehead p{margin:6px 0 0;color:var(--muted);font-size:13px}.btn{border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:7px}.primary{background:var(--navy);color:white}.danger{background:var(--red);color:#fff}.soft{background:#edf2f8;color:var(--navy)}.success{background:var(--green);color:white}.outline{background:white;border:1px solid var(--line);color:var(--ink)}.small{padding:6px 9px;font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 3px 12px #102c5010}.stat .k{font-size:11px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.5px}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:9px}.stat em{font-style:normal;color:var(--muted);font-size:11px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:17px;box-shadow:0 3px 12px #102c5008}.paneltitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.paneltitle h3{font-size:14px;color:var(--navy);margin:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.toolbar input,.toolbar select{max-width:230px}
+input,select,textarea{width:100%;border:1px solid #d7dfeb;border-radius:8px;padding:10px 11px;background:white;color:var(--ink);outline:none;font-size:12px}input:focus,select:focus,textarea:focus{border-color:#5486c4;box-shadow:0 0 0 3px #1455a015}label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.55px;color:#64748b;font-weight:800;margin:11px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th{text-align:left;background:#f6f8fb;color:#66758a;font-size:10px;text-transform:uppercase;letter-spacing:.5px}td,th{padding:12px 10px;border-bottom:1px solid #edf0f5}td{color:#334155}tr:hover td{background:#fbfcfe}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#eaf1fb;color:#1455a0}.tag.Sold,.tag.Paid{background:#e3f5eb;color:#167344}.tag.Token,.tag.Pending{background:#fff3d8;color:#946200}.tag.Rented{background:#e2f5ed;color:#166534}.tag.Cancelled{background:#fee8e8;color:#a61b1b}.actions{display:flex;gap:5px;white-space:nowrap}.empty{text-align:center;padding:35px;color:#8a97a8}
+.view{display:none}.view.active{display:block}.muted{color:var(--muted)}.money{font-weight:800;color:var(--navy)}.chartbar{height:10px;background:#edf1f6;border-radius:10px;overflow:hidden}.chartbar span{height:100%;display:block;background:linear-gradient(90deg,var(--navy),#397ed0);border-radius:10px}
+.modalback{position:fixed;inset:0;background:#0b1b30a6;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modalback.show{display:flex}.modal{background:white;border-radius:14px;width:min(680px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{margin:0;color:var(--navy);font-size:19px}.x{border:0;background:#eef2f7;border-radius:7px;padding:7px 10px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.receipt{max-width:620px;margin:auto;border:2px solid var(--navy);border-radius:10px;overflow:hidden;background:white}.rbanner{background:var(--navy);color:white;padding:20px;display:flex;justify-content:space-between;border-bottom:4px solid var(--red)}.rbody{padding:22px}.rrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #d7dfeb;font-size:13px;gap:12px}.qr{display:flex;justify-content:center;margin:20px}.notice{padding:12px;border-radius:9px;background:#fff7e6;color:#825b13;font-size:12px;line-height:1.6}
+#toast{position:fixed;right:20px;bottom:20px;background:#102e55;color:white;padding:12px 17px;border-radius:9px;box-shadow:0 8px 25px #0002;display:none;z-index:50;font-size:12px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}aside{width:195px}main{width:calc(100% - 195px);padding:20px}}
+@media(max-width:700px){.top{padding:0 14px}.wrap{display:block}aside{width:100%;display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel{display:none}.nav{width:auto;white-space:nowrap;padding:9px 11px}main{width:100%;padding:16px}.cards{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:21px}.topright .btn{padding:8px;font-size:10px}}
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{position:absolute;left:0;top:0;width:100%;padding:20px}.no-print{display:none!important}}
+</style>
 </head>
 <body>
-  <header class="hd no-print">
-    <div class="brand">
-      <svg width="44" height="44" viewBox="0 0 48 48" aria-label="Polaris Properties Logo">
-        <rect x="2" y="2" width="44" height="44" rx="11" fill="#ffffff" />
-        <path d="M9 26L24 11L39 26H33V39H15V26H9Z" fill="#092c5c" />
-        <path d="M24 5L27.5 13L35.5 16.5L27.5 20L24 28L20.5 20L12.5 16.5
+<header class="top no-print"><div class="brand"><div class="logo">⌂</div><div>POLARIS PROPERTIES<small>REAL ESTATE MANAGEMENT SYSTEM</small></div></div><div class="topright"><span id="today" style="font-size:11px;color:#d5dfec"></span><button class="btn outline" onclick="exportBackup()">⬇ Backup</button><button class="btn outline" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button><input id="restoreFile" type="file" accept=".json" hidden onchange="restoreBackup(event)"></div></header>
+<div class="wrap no-print">
+<aside>
+<div class="navlabel">WORKSPACE</div>
+<button class="nav active" data-view="dashboard">▦ Dashboard</button>
+<button class="nav" data-view="properties">⌂ Properties</button>
+<button class="nav" data-view="clients">♙ Clients</button>
+<button class="nav" data-view="bookings">▤ Bookings</button>
+<button class="nav" data-view="payments">＄ Payments</button>
+<div class="navlabel">MANAGEMENT</div>
+<button class="nav" data-view="expenses">↗ Expenses</button>
+<button class="nav" data-view="agents">♧ Agents</button>
+<button class="nav" data-view="reports">▥ Reports</button>
+<button class="nav" data-view="settings">⚙ Settings & Backup</button>
+</aside>
+<main>
+<section id="dashboard" class="view active">
+<div class="pagehead"><div><h1>Dashboard Overview</h1><p>Welcome to your Polaris Properties workspace.</p></div><button class="btn primary" onclick="openForm('property')">＋ Add Property</button></div>
+<div class="cards" id="stats"></div>
+<div class="grid2"><div class="panel"><div class="paneltitle"><h3>Property Portfolio</h3><span class="muted" style="font-size:11px">Live status</span></div><div id="portfolio"></div></div><div class="panel"><div class="paneltitle"><h3>Financial Snapshot</h3></div><div id="finance"></div></div></div>
+<div class="panel"><div class="paneltitle"><h3>Recent Activity</h3><button class="btn soft small" onclick="showView('bookings')">View bookings</button></div><div id="recent"></div></div>
+</section>
+<section id="properties" class="view"><div class="pagehead"><div><h1>Property Inventory</h1><p>Add, update and track all real estate listings.</p></div><button class="btn primary" onclick="openForm('property')">＋ Add Property</button></div><div class="panel"><div class="toolbar"><input id="propSearch" placeholder="Search title, code, location..." oninput="renderProperties()"><select id="propStatus" onchange="renderProperties()"><option value="">All statuses</option><option>Available</option><option>Token</option><option>Sold</option><option>Rented</option></select><select id="propType" onchange="renderProperties()"><option value="">All types</option><option>Plot</option><option>House</option><option>Apartment</option><option>Commercial</option><option>Farmhouse</option></select></div><div id="propertyTable" class="tablewrap"></div></div></section>
+<section id="clients" class="view"><div class="pagehead"><div><h1>Client Directory</h1><p>Centralized buyer, seller and tenant records.</p></div><button class="btn primary" onclick="openForm('client')">＋ Add Client</button></div><div class="panel"><div class="toolbar"><input id="clientSearch" placeholder="Search name, phone, CNIC..." oninput="renderClients()"></div><div id="clientTable" class="tablewrap"></div></div></section>
+<section id="bookings" class="view"><div class="pagehead"><div><h1>Bookings & Deals</h1><p>Track reservations, token money and sale agreements.</p></div><button class="btn primary" onclick="openForm('booking')">＋ New Booking</button></div><div class="panel"><div class="toolbar"><input id="bookingSearch" placeholder="Search booking, client, property..." oninput="renderBookings()"></div><div id="bookingTable" class="tablewrap"></div></div></section>
+<section id="payments" class="view"><div class="pagehead"><div><h1>Payments & Receipts</h1><p>Record payments and print transaction receipts.</p></div><button class="btn primary" onclick="openForm('payment')">＋ Record Payment</button></div><div class="panel"><div class="toolbar"><input id="paymentSearch" placeholder="Search receipt, client..." oninput="renderPayments()"></div><div id="paymentTable" class="tablewrap"></div></div></section>
+<section id="expenses" class="view"><div class="pagehead"><div><h1>Expense Register</h1><p>Monitor office and property-related expenses.</p></div><button class="btn primary" onclick="openForm('expense')">＋ Add Expense</button></div><div class="panel"><div id="expenseTable" class="tablewrap"></div></div></section>
+<section id="agents" class="view"><div class="pagehead"><div><h1>Agent Management</h1><p>Maintain agent profiles and commission details.</p></div><button class="btn primary" onclick="openForm('agent')">＋ Add Agent</button></div><div class="panel"><div id="agentTable" class="tablewrap"></div></div></section>
+<section id="reports" class="view"><div class="pagehead"><div><h1>Reports & Analytics</h1><p>Business summary based on saved records.</p></div><button class="btn success" onclick="exportExcel()">⇩ Export Excel</button></div><div id="reportContent"></div></section>
+<section id="settings" class="view"><div class="pagehead"><div><h1>Settings & Data Safety</h1><p>Manage business details and protect your records.</p></div></div><div class="panel"><h3 style="margin:0 0 8px;color:var(--navy)">Business Profile</h3><div class="formgrid"><div><label>Business name</label><input id="businessName" value="Polaris Properties"></div><div><label>Phone</label><input id="businessPhone" placeholder="+92 ..."></div><div><label>Office address</label><input id="businessAddress" placeholder="Office address"></div><div><label>Currency</label><select id="currency"><option>PKR</option><option>USD</option><option>TRY</option><option>AED</option></select></div></div><button class="btn primary" style="margin-top:15px" onclick="saveSettings()">Save Business Profile</button></div><div class="panel"><h3 style="margin:0 0 10px;color:var(--navy)">Data Management</h3><p class="muted" style="font-size:12px;line-height:1.7">Records are stored in this browser's Local Storage. Export a backup regularly and keep it somewhere safe. Restoring a backup replaces the current local records.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn success" onclick="exportBackup()">Download Full Backup</button><button class="btn outline" onclick="document.getElementById('restoreFile').click()">Restore Backup</button><button class="btn danger" onclick="clearAll()">Delete All Local Data</button></div></div><div class="notice">Privacy and security: this single-file Local Storage version has no server-side login, shared database or cloud sync. Anyone with access to this browser profile may be able to view its records. Do not store sensitive identity documents or confidential information here.</div></section>
+</main></div>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Add Record</h2><button class="x" onclick="closeModal()">✕</button></div><form id="recordForm" onsubmit="saveForm(event)"><div id="formFields"></div><div class="modalfoot"><button type="button" class="btn soft" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save Record</button></div></form></div></div>
+<div id="printArea" style="display:none"></div><div id="toast"></div>
+<script>
+const KEY='polaris_properties_v1';
+let db={properties:[],clients:[],bookings:[],payments:[],expenses:[],agents:[],settings:{businessName:'Polaris Properties',businessPhone:'',businessAddress:'',currency:'PKR'}};
+let currentType='',editingId=null;
+const $=id=>document.getElementById(id);
+const uid=prefix=>prefix+'-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>`${db.settings.currency||'PKR'} ${Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}`;
+const dateNow=()=>new Date().toISOString().slice(0,10);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x,settings:{...db.settings,...x.settings}}}catch(e){toast('Could not read saved data.')} }
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));const fn={dashboard:renderDashboard,properties:renderProperties,clients:renderClients,bookings:renderBookings,payments:renderPayments,expenses:renderExpenses,agents:renderAgents,reports:renderReports}[v];if(fn)fn()}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function stat(label,value,sub=''){return `<div class="stat"><div class="k">${label}</div><strong>${value}</strong><em>${sub}</em></div>`}
+function renderDashboard(){
+const p=db.properties,b=db.bookings,pay=db.payments;
+$('stats').innerHTML=stat('Total Properties',p.length,'All registered listings')+stat('Available',p.filter(x=>x.status==='Available').length,'Ready for sale or rent')+stat('Active Bookings',b.filter(x=>!['Cancelled','Completed'].includes(x.status)).length,'Current reservations')+stat('Payments Received',money(pay.reduce((s,x)=>s+ +x.amount,0)),'Recorded transactions');
+const statuses=['Available','Token','Sold','Rented'];$('portfolio').innerHTML=statuses.map(s=>{let n=p.filter(x=>x.status===s).length;return `<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><b>${s}</b><span>${n} (${p.length?Math.round(n/p.length*100):0}%)</span></div><div class="chartbar"><span style="width:${p.length?n/p.length*100:0}%"></span></div></div>`}).join('')||'<div class="empty">No properties added yet.</div>';
+const income=pay.reduce((s,x)=>s+ +x.amount,0),expenses=db.expenses.reduce((s,x)=>s+ +x.amount,0);
+$('finance').innerHTML=[['Total received',money(income)],['Total expenses',money(expenses)],['Net cash flow',money(income-expenses)],['Total deal value',money(b.reduce((s,x)=>s+ +x.total,0))]].map(([a,v])=>`<div class="rrow"><span>${a}</span><b class="money">${v}</b></div>`).join('');
+const recent=[...b].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);$('recent').innerHTML=recent.length?table(['Booking ID','Client','Property','Date','Status'],recent.map(x=>[esc(x.id),esc(x.clientName),esc(x.propertyTitle),esc(x.date),tag(x.status)])):'<div class="empty">No recent bookings.</div>';
+}
+function tag(s){return `<span class="tag ${esc(s)}">${esc(s||'—')}</span>`}
+function table(head,rows){return `<div class="tablewrap"><table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(x=>`<td>${x??''}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty">No records found.</td></tr>`}</tbody></table></div>`}
+function ops(type,id){return `<div class="actions"><button class="btn soft small" onclick="editRecord('${type}','${id}')">Edit</button><button class="btn danger small" onclick="deleteRecord('${type}','${id}')">Delete</button></div>`}
+function renderProperties(){let q=($('propSearch')?.value||'').toLowerCase(),s=$('propStatus')?.value||'',t=$('propType')?.value||'';let a=db.properties.filter(x=>(!s||x.status===s)&&(!t||x.type===t)&&[x.title,x.code,x.location,x.owner].join(' ').toLowerCase().includes(q));$('propertyTable').innerHTML=table(['Property','Code / Type','Location','Size','Price','Status','Actions'],a.map(x=>[`<b>${esc(x.title)}</b><br><small>${esc(x.owner||'')}</small>`,`${esc(x.code)}<br>${esc(x.type)}`,esc(x.location),esc(x.size),`<b>${money(x.price)}</b>`,tag(x.status),ops('property',x.id)]))}
+function renderClients(){let q=($('clientSearch')?.value||'').toLowerCase();let a=db.clients.filter(x=>[x.name,x.phone,x.cnic,x.role].join(' ').toLowerCase().includes(q));$('clientTable').innerHTML=table(['Name','Role','Phone','CNIC','Email','Actions'],a.map(x=>[`<b>${esc(x.name)}</b>`,tag(x.role),esc(x.phone),esc(x.cnic),esc(x.email),ops('client',x.id)]))}
+function renderBookings(){let q=($('bookingSearch')?.value||'').toLowerCase();let a=db.bookings.filter(x=>[x.id,x.clientName,x.propertyTitle].join(' ').toLowerCase().includes(q));$('bookingTable').innerHTML=table(['Booking ID','Date','Client','Property','Total Value','Token','Status','Actions'],a.map(x=>[esc(x.id),esc(x.date),esc(x.clientName),esc(x.propertyTitle),money(x.total),money(x.token),tag(x.status),ops('booking',x.id)]))}
+function renderPayments(){let q=($('paymentSearch')?.value||'').toLowerCase();let a=db.payments.filter(x=>[x.id,x.clientName,x.method].join(' ').toLowerCase().includes(q));$('paymentTable').innerHTML=table(['Receipt No.','Date','Client','Booking','Method','Amount','Receipt'],a.map(x=>[esc(x.id),esc(x.date),esc(x.clientName),esc(x.bookingId||'—'),esc(x.method),`<b>${money(x.amount)}</b>`,`<button class="btn soft small" onclick="printReceipt('${x.id}')">Print / QR</button> <button class="btn danger small" onclick="deleteRecord('payment','${x.id}')">Delete</button>`]))}
+function renderExpenses(){$('expenseTable').innerHTML=table(['Date','Category','Description','Amount','Actions'],db.expenses.map(x=>[esc(x.date),esc(x.category),esc(x.description),money(x.amount),ops('expense',x.id)]))}
+function renderAgents(){$('agentTable').innerHTML=table(['Agent','Phone','Email','Commission %','Actions'],db.agents.map(x=>[esc(x.name),esc(x.phone),esc(x.email),esc(x.commission)+'%',ops('agent',x.id)]))}
+function renderReports(){let income=db.payments.reduce((s,x)=>s+ +x.amount,0),ex=db.expenses.reduce((s,x)=>s+ +x.amount,0),total=db.bookings.reduce((s,x)=>s+ +x.total,0);$('reportContent').innerHTML=`<div class="cards">${stat('Total deal value',money(total))}${stat('Payments received',money(income))}${stat('Expenses',money(ex))}${stat('Net cash flow',money(income-ex))}</div><div class="panel"><div class="paneltitle"><h3>Property Status Report</h3><button class="btn success small" onclick="exportExcel()">Export Excel</button></div>${table(['Status','Count'],['Available','Token','Sold','Rented'].map(s=>[s,db.properties.filter(x=>x.status===s).length]))}</div><div class="panel"><h3 style="color:var(--navy)">Important note</h3><p class="muted" style="font-size:12px;line-height:1.7">Figures are calculated from records entered into this browser. Payments represent cash received, not automatically verified bank transactions.</p></div>`}
+function renderAll(){renderDashboard();renderProperties();renderClients();renderBookings();renderPayments();renderExpenses();renderAgents();renderReports()}
+const field=(name,label,type='text',opts=null,full=false,required=false)=>({name,label,type,opts,full,required});
+const schemas={
+property:{title:'Property',fields:[field('title','Property title','text',null,true,true),field('code','Property / Plot code'),field('type','Property type','select',['Plot','House','Apartment','Commercial','Farmhouse'],false,true),field('status','Status','select',['Available','Token','Sold','Rented']),field('location','Location / Project'),field('block','Block / Sector'),field('size','Size (e.g. 5 Marla)'),field('price','Asking price','number'),field('owner','Owner / Seller name'),field('phone','Owner phone'),field('description','Description','textarea',null,true)]},
+client:{title:'Client',fields:[field('name','Full name','text',null,false,true),field('role','Client role','select',['Buyer','Seller','Tenant','Landlord','Other'],false,true),field('phone','Phone number','tel',null,false,true),field('cnic','CNIC'),field('email','Email','email'),field('address','Address','textarea',null,true)]},
+booking:{title:'Booking',fields:[field('propertyId','Property','select',null,true,true),field('clientId','Client','select',null,true,true),field('date','Booking date','date',null,false,true),field('total','Deal amount','number',null,false,true),field('token','Token received','number'),field('status','Booking status','select',['Pending','Confirmed','Completed','Cancelled']),field('notes','Notes','textarea',null,true)]},
+payment:{title:'Payment',fields:[field('clientId','Client','select',null,true,true),field('bookingId','Related booking','select',null,true),field('date','Payment date','date',null,false,true),field('amount','Amount received','number',null,false,true),field('method','Payment method','select',['Cash','Bank Transfer','Cheque','Online','Other']),field('reference','Transaction reference'),field('notes','Notes','textarea',null,true)]},
+expense:{title:'Expense',fields:[field('date','Date','date',null,false,true),field('category','Category','select',['Office','Marketing','Commission','Maintenance','Travel','Utilities','Other'],false,true),field('description','Description','text',null,true),field('amount','Amount','number',null,false,true)]},
+agent:{title:'Agent',fields:[field('name','Agent name','text',null,false,true),field('phone','Phone'),field('email','Email','email'),field('commission','Commission percentage','number')]}
+};
+function openForm(type,id=null){currentType=type;editingId=id;let sc=schemas[type],record=id?db[type==='payment'?'payments':type+'s'].find(x=>x.id===id):{};if(type==='booking')record= id?db.bookings.find(x=>x.id===id):{};if(type==='property')record=id?db.properties.find(x=>x.id===id):{};if(type==='client')record=id?db.clients.find(x=>x.id===id):{};if(type==='expense')record=id?db.expenses.find(x=>x.id===id):{};if(type==='agent')record=id?db.agents.find(x=>x.id===id):{};if(type==='payment')record=id?db.payments.find(x=>x.id===id):{};
+$('modalTitle').textContent=(id?'Edit ':'Add ')+sc.title;$('formFields').innerHTML='<div class="formgrid">'+sc.fields.map(f=>{let val=record?.[f.name]??(f.name==='date'?dateNow():''),opts=f.opts;if(f.name==='propertyId')opts=db.properties.map(x=>({v:x.id,t:`${x.code||x.title} — ${x.title}`}));if(f.name==='clientId')opts=db.clients.map(x=>({v:x.id,t:x.name}));if(f.name==='bookingId')opts=[{v:'',t:'No linked booking'},...db.bookings.map(x=>({v:x.id,t:x.id+' — '+x.clientName}))];let control=f.type==='select'?`<select name="${f.name}" ${f.required?'required':''}>${(opts||[]).map(o=>{let v=typeof o==='string'?o:o.v,t=typeof o==='string'?o:o.t;return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:f.type==='textarea'?`<textarea name="${f.name}" rows="3">${esc(val)}</textarea>`:`<input name="${f.name}" type="${f.type}" value="${esc(val)}" ${f.required?'required':''} ${f.type==='number'?'min="0" step="any"':''}>`;return `<div class="${f.full?'full':''}"><label>${f.label}</label>${control}</div>`}).join('')+'</div>';$('modal').classList.add('show')}
+function editRecord(type,id){openForm(type,id)}
+function closeModal(){$('modal').classList.remove('show')}
+function saveForm(e){e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());if(['price','total','token','amount','commission'].some(k=>data[k]!==undefined)){}let arrName={property:'properties',client:'clients',booking:'bookings',payment:'payments',expense:'expenses',agent:'agents'}[currentType];let arr=db[arrName];let existing=editingId?arr.find(x=>x.id===editingId):null;let rec={...existing,...data,id:editingId||uid(currentType.slice(0,3).toUpperCase()),created:existing?.created||new Date().toISOString()};if(currentType==='property'){rec.price=+rec.price||0}
+if(currentType==='booking'){let p=db.properties.find(x=>x.id===rec.propertyId),c=db.clients.find(x=>x.id===rec.clientId);rec.propertyTitle=p?.title||'';rec.clientName=c?.name||'';if(p&&rec.status!=='Cancelled')p.status=rec.status==='Completed'?'Sold':'Token'}
+if(currentType==='payment'){let c=db.clients.find(x=>x.id===rec.clientId),b=db.bookings.find(x=>x.id===rec.bookingId);rec.clientName=c?.name||'';rec.bookingId=rec.bookingId||'';rec.amount=+rec.amount||0;rec.method=rec.method||'Cash';rec.bookingLabel=b?.id||''}
+if(['expense','payment'].includes(currentType))rec.amount=+rec.amount||0;
+if(existing)Object.assign(existing,rec);else arr.unshift(rec);
+if(currentType==='payment'){toast('Payment saved. Receipt '+rec.id);closeModal();persist();printReceipt(rec.id);return}
+closeModal();persist();toast(scTitle(currentType)+' saved successfully.')}
+function scTitle(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function deleteRecord(type,id){if(!confirm('Delete this record permanently from this browser?'))return;let a={property:'properties',client:'clients',booking:'bookings',payment:'payments',expense:'expenses',agent:'agents'}[type];db[a]=db[a].filter(x=>x.id!==id);persist();toast('Record deleted.')}
+function printReceipt(id){let p=db.payments.find(x=>x.id===id);if(!p)return;let b=db.bookings.find(x=>x.id===p.bookingId);$('printArea').style.display='block';$('printArea').innerHTML=`<div class="receipt"><div class="rbanner"><div><b style="font-size:20px">${esc(db.settings.businessName)}</b><div style="font-size:11px;margin-top:5px">OFFICIAL PAYMENT RECEIPT</div></div><div style="text-align:right;font-size:11px">RECEIPT<br><b>${esc(p.id)}</b></div></div><div class="rbody"><div class="rrow"><span>Receipt date</span><b>${esc(p.date)}</b></div><div class="rrow"><span>Received from</span><b>${esc(p.clientName)}</b></div><div class="rrow"><span>Booking reference</span><b>${esc(p.bookingId||'—')}</b></div><div class="rrow"><span>Payment method</span><b>${esc(p.method)}</b></div><div class="rrow"><span>Transaction reference</span><b>${esc(p.reference||'—')}</b></div><div class="rrow" style="font-size:17px"><b>Amount received</b><b>${money(p.amount)}</b></div><p style="font-size:11px;margin-top:15px">Notes: ${esc(p.notes||'—')}</p><div class="qr" id="receiptQR"></div><p style="text-align:center;font-size:10px;color:#718096">Receipt ID: ${esc(p.id)}<br>QR contains receipt reference and amount. Verify against the original system record.</p><div style="display:flex;justify-content:space-between;margin-top:35px;font-size:11px"><span>____________________<br>Received by</span><span>____________________<br>Authorized signature</span></div></div></div>`;if(window.QRCode)new QRCode($('receiptQR'),{text:JSON.stringify({system:'Polaris Properties',receipt:p.id,amount:p.amount,currency:db.settings.currency,date:p.date}),width:110,height:110});setTimeout(()=>window.print(),350)}
+window.onafterprint=()=>{$('printArea').style.display='none'};
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='polaris-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded.')}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.properties)||!Array.isArray(x.clients))throw Error();if(!confirm('Restore backup? This replaces current local data.'))return;db={...db,...x,settings:{...db.settings,...x.settings}};persist();toast('Backup restored.')}catch(err){alert('Invalid Polaris backup file.')}e.target.value=''};r.readAsText(f)}
+function clearAll(){if(!confirm('This permanently deletes all Polaris records from this browser. Download a backup first. Continue?'))return;localStorage.removeItem(KEY);db={properties:[],clients:[],bookings:[],payments:[],expenses:[],agents:[],settings:{businessName:'Polaris Properties',businessPhone:'',businessAddress:'',currency:'PKR'}};persist();toast('All local records cleared.')}
+function saveSettings(){db.settings={businessName:$('businessName').value,businessPhone:$('businessPhone').value,businessAddress:$('businessAddress').value,currency:$('currency').value};persist();toast('Business profile saved.')}
+function exportExcel(){if(!window.XLSX){alert('Excel library could not load. Check internet connection.');return}let wb=XLSX.utils.book_new();for(let k of ['properties','clients','bookings','payments','expenses','agents']){let rows=db[k].map(x=>({...x}));XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'No records'}]),k.slice(0,31))}XLSX.writeFile(wb,'Polaris-Properties-Report-'+dateNow()+'.xlsx')}
+$('today').textContent=new Date().toLocaleDateString('en-PK',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+load();$('businessName').value=db.settings.businessName;$('businessPhone').value=db.settings.businessPhone;$('businessAddress').value=db.settings.businessAddress;$('currency').value=db.settings.currency;renderAll();
+</script>
+</body></html>
