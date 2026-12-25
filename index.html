@@ -7,294 +7,305 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --blue: #0b3c7c;
-      --blue-2: #155ab6;
-      --red: #d92626;
-      --bg: #eef2f7;
+      --navy: #092c5c;
+      --blue: #0f4c9c;
+      --red: #c81e1e;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f4f7fb;
       --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
       --ok: #15803d;
       --warn: #b45309;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; }
 
-    /* Top Bar */
-    .topbar {
-      background: linear-gradient(90deg, var(--blue) 0%, var(--blue-2) 100%);
-      color: #fff;
-      padding: 12px 20px;
-      border-bottom: 4px solid var(--red);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+    /* Header */
+    .hd {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(9, 44, 92, 0.96); backdrop-filter: blur(8px);
+      color: #fff; border-bottom: 3px solid var(--red);
+      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; line-height: 1.1; }
-    .brand-sub { font-size: 0.74rem; opacity: 0.9; }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand-name { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-tag { font-size: 0.72rem; color: #cbd5e1; letter-spacing: 0.3px; }
+    .hd-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Nav Tabs */
-    .nav {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
+    /* Segmented Nav */
+    .subnav {
+      background: #fff; border-bottom: 1px solid var(--line); padding: 0 24px;
+      display: flex; gap: 4px; overflow-x: auto;
     }
-    .tab-btn {
-      padding: 11px 16px;
-      border: none;
-      background: transparent;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
+    .nav-btn {
+      padding: 13px 16px; border: none; background: none; cursor: pointer;
+      font-weight: 700; font-size: 0.86rem; color: var(--muted);
+      border-bottom: 3px solid transparent; white-space: nowrap;
     }
-    .tab-btn.active { color: var(--blue); border-bottom-color: var(--red); }
+    .nav-btn.active { color: var(--navy); border-bottom-color: var(--red); }
 
-    /* Main Container */
-    .wrap { max-width: 1280px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--blue);
-      border-radius: 8px;
-      padding: 12px 14px;
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 20px 40px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px; box-shadow: 0 4px 14px rgba(9, 44, 92, 0.04);
+      border-left: 4px solid var(--blue);
     }
-    .kpi.red { border-top-color: var(--red); }
-    .kpi small { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi strong { display: block; font-size: 1.35rem; color: var(--blue); margin-top: 4px; }
-    .kpi.red strong { color: var(--red); }
+    .stat.danger { border-left-color: var(--red); }
+    .stat span { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat strong { display: block; font-size: 1.45rem; color: var(--navy); margin-top: 6px; }
+    .stat.danger strong { color: var(--red); }
 
-    .pane { display: none; }
-    .pane.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: start; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    /* Layout */
+    .view { display: none; }
+    .view.active { display: block; }
+    .layout { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 18px; box-shadow: 0 4px 14px rgba(9, 44, 92, 0.04);
     }
-    .card h3 { color: var(--blue); font-size: 0.98rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .panel-title {
+      font-size: 0.98rem; font-weight: 800; color: var(--navy);
+      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
 
-    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 8px 0 4px; }
+    /* Controls */
+    label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.3px; }
     input, select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.88rem;
-      background: #fff;
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.88rem; background: #fff; color: var(--ink);
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(15, 76, 156, 0.12); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.83rem;
-      cursor: pointer;
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700;
+      font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-blue { background: var(--blue); color: #fff; width: 100%; margin-top: 12px; padding: 10px; }
+    .btn-primary { background: var(--navy); color: #fff; width: 100%; justify-content: center; margin-top: 14px; padding: 11px; }
     .btn-red { background: var(--red); color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-    .btn-sm { padding: 4px 8px; font-size: 0.75rem; border-radius: 5px; }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-xs { padding: 5px 9px; font-size: 0.74rem; border-radius: 6px; }
     .btn-ok { background: var(--ok); color: #fff; }
-    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
 
+    /* Property Cards Grid */
+    .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+    .p-card {
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff;
+      display: flex; flex-direction: column;
+    }
+    .p-thumb {
+      height: 132px; background: linear-gradient(135deg, #092c5c, #1d4ed8);
+      display: flex; align-items: flex-end; padding: 10px 12px; color: #fff;
+      background-size: cover; background-position: center; position: relative;
+    }
+    .p-thumb::after {
+      content: ""; position: inset 0; inset: 0;
+      background: linear-gradient(to top, rgba(9,20,38,0.78), transparent 60%);
+    }
+    .p-thumb > * { position: relative; z-index: 1; }
+    .p-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .p-price { font-size: 1.05rem; font-weight: 800; color: var(--navy); }
+    .p-meta { font-size: 0.78rem; color: var(--muted); }
+    .p-foot { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; }
+
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .s-Available { background: #dbeafe; color: #1e40af; }
+    .s-Token { background: #fef3c7; color: #92400e; }
+    .s-Sold { background: #fee2e2; color: #991b1b; }
+    .s-Rented { background: #dcfce7; color: #166534; }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
-    th { background: var(--blue); color: #fff; font-size: 0.78rem; }
-    .table-wrap { overflow-x: auto; }
-
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
-    .b-avail { background: #dbeafe; color: #1e40af; }
-    .b-hold { background: #fef3c7; color: #92400e; }
-    .b-sold { background: #fee2e2; color: #991b1b; }
-    .b-rent { background: #dcfce7; color: #166534; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #f8fafc; color: var(--navy); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; }
 
     /* Receipt */
-    .slip { max-width: 450px; margin: 0 auto; border: 3px solid var(--blue); border-radius: 10px; overflow: hidden; background: #fff; }
-    .slip-hd { background: var(--blue); color: #fff; padding: 12px 16px; border-bottom: 4px solid var(--red); display: flex; justify-content: space-between; align-items: center; }
-    .slip-bd { padding: 14px 16px; }
-    .srow { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
-    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
-    .link-box { margin-top: 10px; font-size: 0.73rem; word-break: break-all; background: #f8fafc; border: 1px solid var(--border); padding: 8px; border-radius: 6px; }
+    .receipt {
+      max-width: 460px; margin: 0 auto; border: 2px solid var(--navy); border-radius: 14px;
+      overflow: hidden; background: #fff; box-shadow: 0 12px 30px rgba(9, 44, 92, 0.12);
+    }
+    .rec-top {
+      background: var(--navy); color: #fff; padding: 16px 18px; border-bottom: 4px solid var(--red);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .rec-body { padding: 16px 18px; }
+    .rec-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 0.88rem; }
+    .rec-qr { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .rec-url { margin-top: 12px; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid var(--line); padding: 8px 10px; border-radius: 8px; color: var(--muted); }
 
-    @media (max-width: 920px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .kpis { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
     }
     @media print {
       body * { visibility: hidden; }
-      #slipView, #slipView * { visibility: visible; }
-      #slipView { position: fixed; inset: 0; margin: auto; max-width: 460px; }
+      #receiptCard, #receiptCard * { visibility: visible; }
+      #receiptCard { position: fixed; inset: 0; margin: auto; max-width: 470px; box-shadow: none; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar no-print">
+  <header class="hd no-print">
     <div class="brand">
-      <!-- Polaris Properties SVG Logo -->
-      <svg width="42" height="42" viewBox="0 0 48 48" aria-label="Polaris Properties Logo">
-        <rect x="2" y="2" width="44" height="44" rx="10" fill="#ffffff" />
-        <path d="M10 26L24 12L38 26H33V38H15V26H10Z" fill="#0b3c7c" />
-        <path d="M24 6L27 13L34 16L27 19L24 26L21 19L14 16L21 13Z" fill="#d92626" />
-        <rect x="21" y="28" width="6" height="10" fill="#ffffff" />
+      <svg width="44" height="44" viewBox="0 0 48 48" aria-label="Polaris Properties Logo">
+        <rect x="2" y="2" width="44" height="44" rx="11" fill="#ffffff" />
+        <path d="M9 26L24 11L39 26H33V39H15V26H9Z" fill="#092c5c" />
+        <path d="M24 5L27.5 13L35.5 16.5L27.5 20L24 28L20.5 20L12.5 16.5L20.5 13Z" fill="#c81e1e" />
+        <rect x="21" y="29" width="6" height="10" fill="#ffffff" />
       </svg>
       <div>
-        <div class="brand-title">POLARIS PROPERTIES</div>
-        <div class="brand-sub">Inventory · Status Control · QR Payment Receipts · Ledger</div>
+        <div class="brand-name">POLARIS PROPERTIES</div>
+        <div class="brand-tag">Real Estate Inventory · Deal Status · Verified QR Receipts · Ledger</div>
       </div>
     </div>
-    <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" type="button" onclick="exportCSV()">Export CSV</button>
-      <button class="btn btn-red btn-sm" type="button" onclick="window.print()">Print Slip</button>
+    <div class="hd-actions">
+      <button class="btn btn-outline btn-xs" type="button" onclick="exportCSV()">Export Ledger CSV</button>
+      <button class="btn btn-red btn-xs" type="button" onclick="window.print()">Print Receipt</button>
     </div>
   </header>
 
-  <nav class="nav no-print">
-    <button class="tab-btn active" type="button" data-tab="props">Properties &amp; Status</button>
-    <button class="tab-btn" type="button" data-tab="receipts">Payment QR Receipts</button>
-    <button class="tab-btn" type="button" data-tab="ledger">Accounts Ledger</button>
+  <nav class="subnav no-print">
+    <button class="nav-btn active" type="button" data-view="props">Inventory &amp; Status</button>
+    <button class="nav-btn" type="button" data-view="receipts">QR Payment Receipts</button>
+    <button class="nav-btn" type="button" data-view="agents">Agents &amp; Clients</button>
+    <button class="nav-btn" type="button" data-view="ledger">Accounts Ledger</button>
   </nav>
 
-  <main class="wrap">
-    <section class="kpis no-print">
-      <div class="kpi"><small>Total Properties</small><strong id="kProps">0</strong></div>
-      <div class="kpi"><small>Available Units</small><strong id="kAvail">0</strong></div>
-      <div class="kpi"><small>Total Income (PKR)</small><strong id="kIn">0</strong></div>
-      <div class="kpi red"><small>Total Expense (PKR)</small><strong id="kOut">0</strong></div>
+  <main class="container">
+    <section class="stats no-print">
+      <div class="stat"><span>Total Listings</span><strong id="sProps">0</strong></div>
+      <div class="stat"><span>Available Now</span><strong id="sAvail">0</strong></div>
+      <div class="stat"><span>Total Received (PKR)</span><strong id="sIn">0</strong></div>
+      <div class="stat danger"><span>Total Expenses (PKR)</span><strong id="sOut">0</strong></div>
     </section>
 
-    <!-- TAB 1: PROPERTIES -->
-    <section id="tab-props" class="pane active">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Add / Update Property</h3>
+    <!-- INVENTORY -->
+    <section id="view-props" class="view active">
+      <div class="layout">
+        <div class="panel">
+          <div class="panel-title">Add / Edit Property</div>
           <form id="propForm">
-            <input type="hidden" id="pEditIdx" value="-1" />
-            <label for="pTitle">Property Title</label>
-            <input id="pTitle" required placeholder="e.g., 10 Marla House Phase 6" />
-            <div class="row-2">
+            <input type="hidden" id="pIdx" value="-1" />
+            <label for="pTitle">Title</label>
+            <input id="pTitle" required placeholder="1 Kanal Corner House" />
+            <div class="two">
               <div>
-                <label for="pType">Category</label>
-                <select id="pType"><option>House</option><option>Plot</option><option>Commercial</option><option>Apartment</option></select>
+                <label for="pSize">Size</label>
+                <input id="pSize" placeholder="1 Kanal / 5 Marla" />
               </div>
               <div>
                 <label for="pStatus">Status</label>
                 <select id="pStatus">
                   <option value="Available">Available</option>
-                  <option value="Token / Hold">Token / Hold</option>
+                  <option value="Token">Token / Hold</option>
                   <option value="Sold">Sold</option>
                   <option value="Rented">Rented</option>
                 </select>
               </div>
             </div>
             <label for="pLoc">Location / Block</label>
-            <input id="pLoc" required placeholder="e.g., Bahria Town Lahore" />
-            <label for="pPrice">Demand / Rent (PKR)</label>
-            <input type="number" id="pPrice" required placeholder="25000000" min="1" />
-            <button class="btn btn-blue" type="submit" id="pSubmit">Save Property</button>
+            <input id="pLoc" required placeholder="Bahria Town Phase 6, Lahore" />
+            <label for="pPrice">Price / Rent (PKR)</label>
+            <input type="number" id="pPrice" required min="1" placeholder="65000000" />
+            <label for="pImg">Photo URL (optional)</label>
+            <input id="pImg" placeholder="https://..." />
+            <button class="btn btn-primary" type="submit" id="pSave">Save Listing</button>
           </form>
         </div>
 
-        <div class="card">
-          <h3>
-            <span>Property Inventory</span>
-            <input id="pSearch" placeholder="Search title or location..." style="max-width:220px;padding:6px 8px;font-size:0.8rem;" />
-          </h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Property</th><th>Location</th><th>Price</th><th>Status</th><th>Actions</th></tr>
-              </thead>
-              <tbody id="propBody"></tbody>
-            </table>
+        <div class="panel">
+          <div class="panel-title">
+            <span>Property Portfolio</span>
+            <input id="pFilter" placeholder="Search location or title..." style="max-width:240px;" />
           </div>
+          <div id="propGrid" class="prop-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: RECEIPTS -->
-    <section id="tab-receipts" class="pane">
-      <div class="grid-2">
-        <div class="card no-print">
-          <h3>Receive Payment &amp; Issue QR Slip</h3>
-          <form id="payForm">
-            <label for="cName">Client Name</label>
-            <input id="cName" required placeholder="e.g., Asad Mahmood" />
-            <label for="cPhone">Phone / WhatsApp</label>
-            <input id="cPhone" required placeholder="03018067880" />
-            <label for="cPurpose">Property / Purpose</label>
-            <input id="cPurpose" required placeholder="Token / Plot #14 / Rent" />
-            <div class="row-2">
+    <!-- QR RECEIPTS -->
+    <section id="view-receipts" class="view">
+      <div class="layout">
+        <div class="panel no-print">
+          <div class="panel-title">Issue Verified Payment Slip</div>
+          <form id="recForm">
+            <label for="rClient">Client Name</label>
+            <input id="rClient" required placeholder="Full Name" />
+            <label for="rPhone">WhatsApp / Phone</label>
+            <input id="rPhone" required placeholder="03018067880" />
+            <label for="rPurpose">Property / Payment Purpose</label>
+            <input id="rPurpose" required placeholder="Token / Booking / Installment" />
+            <div class="two">
               <div>
-                <label for="cMode">Payment Mode</label>
-                <select id="cMode"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>Online</option></select>
+                <label for="rMode">Mode</label>
+                <select id="rMode"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>Online</option></select>
               </div>
               <div>
-                <label for="cAmt">Amount (PKR)</label>
-                <input type="number" id="cAmt" required placeholder="500000" min="1" />
+                <label for="rAmt">Received (PKR)</label>
+                <input type="number" id="rAmt" required min="1" placeholder="500000" />
               </div>
             </div>
-            <label for="cDate">Date</label>
-            <input type="date" id="cDate" required />
-            <button class="btn btn-blue" type="submit">Generate Verified QR Slip</button>
+            <div class="two">
+              <div>
+                <label for="rBal">Remaining (PKR)</label>
+                <input type="number" id="rBal" min="0" placeholder="0" />
+              </div>
+              <div>
+                <label for="rDate">Date</label>
+                <input type="date" id="rDate" required />
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Generate Verified QR Receipt</button>
           </form>
         </div>
 
-        <div class="card">
-          <div id="slipView" class="slip">
-            <div class="slip-hd">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <svg width="28" height="28" viewBox="0 0 48 48">
-                  <rect x="2" y="2" width="44" height="44" rx="9" fill="#ffffff" />
-                  <path d="M10 26L24 12L38 26H33V38H15V26H10Z" fill="#0b3c7c" />
-                  <path d="M24 6L27 13L34 16L27 19L24 26L21 19L14 16L21 13Z" fill="#d92626" />
+        <div class="panel">
+          <div id="receiptCard" class="receipt">
+            <div class="rec-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="32" height="32" viewBox="0 0 48 48">
+                  <rect x="2" y="2" width="44" height="44" rx="10" fill="#ffffff" />
+                  <path d="M9 26L24 11L39 26H33V39H15V26H9Z" fill="#092c5c" />
+                  <path d="M24 5L27.5 13L35.5 16.5L27.5 20L24 28L20.5 20L12.5 16.5L20.5 13Z" fill="#c81e1e" />
                 </svg>
                 <div>
-                  <strong>POLARIS PROPERTIES</strong>
-                  <div style="font-size:0.72rem;">Official Payment Receipt</div>
+                  <div style="font-weight:800;">POLARIS PROPERTIES</div>
+                  <div style="font-size:0.72rem;opacity:0.85;">Official Payment Verification Slip</div>
                 </div>
               </div>
-              <span id="vBadge" class="badge b-rent">VERIFIED</span>
+              <span id="vPill" class="pill s-Rented">VERIFIED</span>
             </div>
-            <div class="slip-bd">
-              <div class="srow"><span>Receipt No</span><strong id="rId">-</strong></div>
-              <div class="srow"><span>Date</span><span id="rDate">-</span></div>
-              <div class="srow"><span>Client</span><strong id="rClient">-</strong></div>
-              <div class="srow"><span>Phone</span><span id="rPhone">-</span></div>
-              <div class="srow"><span>Purpose</span><span id="rPurpose">-</span></div>
-              <div class="srow"><span>Mode</span><span id="rMode">-</span></div>
-              <div class="srow"><span>Amount</span><strong id="rAmt" style="color:var(--blue);">PKR 0</strong></div>
-              <div class="qr-box">
-                <div id="qr"></div>
-                <small id="vNote" style="color:var(--muted);">Scan QR to verify receipt online</small>
+            <div class="rec-body">
+              <div class="rec-row"><span>Slip No</span><strong id="dId">-</strong></div>
+              <div class="rec-row"><span>Date</span><span id="dDate">-</span></div>
+              <div class="rec-row"><span>Client</span><strong id="dClient">-</strong></div>
+              <div class="rec-row"><span>Phone</span><span id="dPhone">-</span></div>
+              <div class="rec-row"><span>Purpose</span><span id="dPurpose">-</span></div>
+              <div class="rec-row"><span>Mode</span><span id="dMode">-</span></div>
+              <div class="rec-row"><span>Received</span><strong id="dAmt" style="color:var(--navy);">PKR 0</strong></div>
+              <div class="rec-row"><span>Remaining Balance</span><strong id="dBal" style="color:var(--red);">PKR 0</strong></div>
+              <div class="rec-qr">
+                <div id="qrBox"></div>
+                <small id="dNote" style="color:var(--muted);">Scan QR code to verify authenticity</small>
+                <a id="waShare" class="btn btn-ok btn-xs no-print" target="_blank" rel="noopener">Share on WhatsApp</a>
               </div>
-              <div class="link-box" id="rUrl"></div>
+              <div class="rec-url" id="dUrl"></div>
             </div>
           </div>
 
-          <div class="no-print" style="margin-top:14px;">
-            <h3>Issued Receipts</h3>
-            <div class="table-wrap">
+          <div class="no-print" style="margin-top:18px;">
+            <div class="panel-title">Issued Receipts</div>
+            <div class="tbl-wrap">
               <table>
-                <thead><tr><th>ID</th><th>Client</th><th>Amount</th><th>Action</th></tr></thead>
-                <tbody id="recBody"></tbody>
+                <thead><tr><th>Slip #</th><th>Client</th><th>Received</th><th>Balance</th><th>Action</th></tr></thead>
+                <tbody id="recTable"></tbody>
               </table>
             </div>
           </div>
@@ -302,29 +313,58 @@
       </div>
     </section>
 
-    <!-- TAB 3: LEDGER -->
-    <section id="tab-ledger" class="pane">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Add Cash Entry</h3>
+    <!-- AGENTS & CLIENTS -->
+    <section id="view-agents" class="view">
+      <div class="layout">
+        <div class="panel">
+          <div class="panel-title">Add Dealer / Client</div>
+          <form id="contactForm">
+            <label for="ctRole">Type</label>
+            <select id="ctRole"><option>Dealer / Agent</option><option>Buyer / Client</option><option>Landlord</option></select>
+            <label for="ctName">Name</label>
+            <input id="ctName" required />
+            <label for="ctPhone">WhatsApp / Phone</label>
+            <input id="ctPhone" required />
+            <label for="ctArea">Area / Notes</label>
+            <input id="ctArea" placeholder="Phase 6 / Commercial" />
+            <button class="btn btn-primary" type="submit">Save Contact</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Directory</div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Name</th><th>Phone</th><th>Area / Notes</th></tr></thead>
+              <tbody id="ctTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEDGER -->
+    <section id="view-ledger" class="view">
+      <div class="layout">
+        <div class="panel">
+          <div class="panel-title">Add Ledger Entry</div>
           <form id="ledForm">
             <label for="lDate">Date</label>
             <input type="date" id="lDate" required />
             <label for="lType">Type</label>
             <select id="lType"><option value="IN">IN (Income / Commission)</option><option value="OUT">OUT (Expense / Payout)</option></select>
             <label for="lDesc">Description</label>
-            <input id="lDesc" required placeholder="Office rent / Commission / Utility" />
+            <input id="lDesc" required />
             <label for="lAmt">Amount (PKR)</label>
             <input type="number" id="lAmt" required min="1" />
-            <button class="btn btn-blue" type="submit">Add to Ledger</button>
+            <button class="btn btn-primary" type="submit">Append Entry</button>
           </form>
         </div>
-        <div class="card">
-          <h3>Master Ledger (Net: <span id="netBal">0</span> PKR)</h3>
-          <div class="table-wrap">
+        <div class="panel">
+          <div class="panel-title">Master Ledger (Net: <span id="netVal">0</span> PKR)</div>
+          <div class="tbl-wrap">
             <table>
               <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead>
-              <tbody id="ledBody"></tbody>
+              <tbody id="ledTable"></tbody>
             </table>
           </div>
         </div>
@@ -333,109 +373,90 @@
   </main>
 
   <script>
-    const BASE_URL = 'https://mhsons.github.io/POLARIS-PROPERTIES/';
-    const STORE = {
-      get: (k) => JSON.parse(localStorage.getItem('pp_v2_' + k) || '[]'),
-      set: (k, v) => localStorage.setItem('pp_v2_' + k, JSON.stringify(v))
+    const BASE = 'https://mhsons.github.io/POLARIS-PROPERTIES/';
+    const DB = {
+      get: (k) => JSON.parse(localStorage.getItem('pp_pro_' + k) || '[]'),
+      set: (k, v) => localStorage.setItem('pp_pro_' + k, JSON.stringify(v))
     };
     const today = () => new Date().toISOString().slice(0, 10);
-    cDate.value = today();
+    rDate.value = today();
     lDate.value = today();
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
       });
     });
+    const go = (view) => document.querySelector(`.nav-btn[data-view="${view}"]`).click();
 
-    function openTab(name) {
-      document.querySelector(`.tab-btn[data-tab="${name}"]`).click();
-    }
-
-    // Properties CRUD
+    // Properties
     propForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const props = STORE.get('props');
+      const list = DB.get('props');
       const item = {
-        title: pTitle.value.trim(),
-        type: pType.value,
-        loc: pLoc.value.trim(),
-        price: Number(pPrice.value),
-        status: pStatus.value
+        title: pTitle.value.trim(), size: pSize.value.trim(), status: pStatus.value,
+        loc: pLoc.value.trim(), price: Number(pPrice.value), img: pImg.value.trim()
       };
-      const idx = Number(pEditIdx.value);
-      if (idx >= 0) props[idx] = item; else props.unshift(item);
-      STORE.set('props', props);
-      pEditIdx.value = -1;
-      pSubmit.textContent = 'Save Property';
-      propForm.reset();
+      const idx = Number(pIdx.value);
+      if (idx >= 0) list[idx] = item; else list.unshift(item);
+      DB.set('props', list);
+      pIdx.value = -1; pSave.textContent = 'Save Listing'; propForm.reset();
       renderProps();
     });
 
-    window.editProp = (i) => {
-      const p = STORE.get('props')[i];
-      pEditIdx.value = i;
-      pTitle.value = p.title;
-      pType.value = p.type;
-      pLoc.value = p.loc;
-      pPrice.value = p.price;
-      pStatus.value = p.status;
-      pSubmit.textContent = 'Update Property';
-    };
-
-    window.changeStatus = (i, status) => {
-      const props = STORE.get('props');
-      props[i].status = status;
-      STORE.set('props', props);
+    window.setPropStatus = (i, status) => {
+      const list = DB.get('props');
+      list[i].status = status;
+      DB.set('props', list);
       renderProps();
     };
-
-    window.makeReceiptFromProp = (i) => {
-      const p = STORE.get('props')[i];
-      cPurpose.value = `${p.title} (${p.loc})`;
-      openTab('receipts');
+    window.editProp = (i) => {
+      const p = DB.get('props')[i];
+      pIdx.value = i; pTitle.value = p.title; pSize.value = p.size || '';
+      pStatus.value = p.status; pLoc.value = p.loc; pPrice.value = p.price; pImg.value = p.img || '';
+      pSave.textContent = 'Update Listing'; go('props');
+    };
+    window.slipFromProp = (i) => {
+      const p = DB.get('props')[i];
+      rPurpose.value = `${p.title} — ${p.loc}`;
+      go('receipts');
     };
 
-    function statusBadge(s) {
-      if (s === 'Available') return 'b-avail';
-      if (s === 'Token / Hold') return 'b-hold';
-      if (s === 'Rented') return 'b-rent';
-      return 'b-sold';
-    }
-
     function renderProps() {
-      const q = (pSearch.value || '').toLowerCase();
-      const props = STORE.get('props');
-      const filtered = props.filter(p => (p.title + ' ' + p.loc).toLowerCase().includes(q));
-      propBody.innerHTML = filtered.map((p, i) => `
-        <tr>
-          <td><strong>${p.title}</strong><br><small style="color:var(--muted)">${p.type}</small></td>
-          <td>${p.loc}</td>
-          <td>PKR ${Number(p.price).toLocaleString()}</td>
-          <td>
-            <select onchange="changeStatus(${i}, this.value)" class="badge ${statusBadge(p.status)}" style="border:none;cursor:pointer;">
-              <option ${p.status==='Available'?'selected':''}>Available</option>
-              <option ${p.status==='Token / Hold'?'selected':''}>Token / Hold</option>
-              <option ${p.status==='Sold'?'selected':''}>Sold</option>
-              <option ${p.status==='Rented'?'selected':''}>Rented</option>
-            </select>
-          </td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-sm btn-ok" type="button" onclick="makeReceiptFromProp(${i})">Receipt</button>
-            <button class="btn btn-sm btn-warn" type="button" onclick="editProp(${i})">Edit</button>
-          </td>
-        </tr>
-      `).join('');
-      kProps.textContent = props.length;
-      kAvail.textContent = props.filter(p => p.status === 'Available').length;
+      const q = (pFilter.value || '').toLowerCase();
+      const list = DB.get('props');
+      const rows = list.filter(p => (p.title + ' ' + p.loc + ' ' + (p.size || '')).toLowerCase().includes(q));
+      propGrid.innerHTML = rows.length ? rows.map((p, i) => `
+        <article class="p-card">
+          <div class="p-thumb" style="${p.img ? `background-image:url('${p.img.replace(/'/g, '')}')` : ''}">
+            <span class="pill s-${p.status}">${p.status === 'Token' ? 'Token / Hold' : p.status}</span>
+          </div>
+          <div class="p-body">
+            <div class="p-price">PKR ${Number(p.price).toLocaleString()}</div>
+            <div style="font-weight:700;">${p.title}</div>
+            <div class="p-meta">${p.loc}${p.size ? ' · ' + p.size : ''}</div>
+            <div class="p-foot">
+              <select onchange="setPropStatus(${i}, this.value)" style="padding:5px 6px;font-size:0.75rem;">
+                <option value="Available" ${p.status==='Available'?'selected':''}>Available</option>
+                <option value="Token" ${p.status==='Token'?'selected':''}>Token / Hold</option>
+                <option value="Sold" ${p.status==='Sold'?'selected':''}>Sold</option>
+                <option value="Rented" ${p.status==='Rented'?'selected':''}>Rented</option>
+              </select>
+              <button class="btn btn-ok btn-xs" type="button" onclick="slipFromProp(${i})">Slip</button>
+              <button class="btn btn-soft btn-xs" type="button" onclick="editProp(${i})">Edit</button>
+            </div>
+          </div>
+        </article>
+      `).join('') : '<p style="color:var(--muted);font-size:0.88rem;">No properties added yet.</p>';
+      sProps.textContent = list.length;
+      sAvail.textContent = list.filter(p => p.status === 'Available').length;
     }
-    pSearch.addEventListener('input', renderProps);
+    pFilter.addEventListener('input', renderProps);
 
-    // Checksum + QR Slip
+    // Receipts + QR
     function sign(id, amt, date) {
       const raw = `${id}|${amt}|${date}|POLARIS`;
       let h = 0;
@@ -444,116 +465,105 @@
     }
 
     function buildUrl(r) {
-      const sp = new URLSearchParams({
-        id: r.id, c: r.client, ph: r.phone, pr: r.purpose, m: r.mode, a: r.amt, d: r.date, s: sign(r.id, r.amt, r.date)
+      const p = new URLSearchParams({
+        id: r.id, c: r.client, ph: r.phone, pr: r.purpose,
+        m: r.mode, a: r.amt, b: r.bal || 0, d: r.date, s: sign(r.id, r.amt, r.date)
       });
-      return `${BASE_URL}?${sp.toString()}`;
+      return `${BASE}?${p.toString()}`;
     }
 
-    function renderSlip(r, ok = true) {
-      rId.textContent = r.id;
-      rDate.textContent = r.date;
-      rClient.textContent = r.client;
-      rPhone.textContent = r.phone;
-      rPurpose.textContent = r.purpose;
-      rMode.textContent = r.mode;
-      rAmt.textContent = 'PKR ' + Number(r.amt).toLocaleString();
-      vBadge.textContent = ok ? 'VERIFIED' : 'INVALID';
-      vBadge.className = 'badge ' + (ok ? 'b-rent' : 'b-sold');
-      vNote.textContent = ok ? 'Checksum verified. Scan QR to re-verify.' : 'Warning: Parameters tampered.';
+    function renderReceipt(r, ok = true) {
+      dId.textContent = r.id; dDate.textContent = r.date; dClient.textContent = r.client;
+      dPhone.textContent = r.phone; dPurpose.textContent = r.purpose; dMode.textContent = r.mode;
+      dAmt.textContent = 'PKR ' + Number(r.amt).toLocaleString();
+      dBal.textContent = 'PKR ' + Number(r.bal || 0).toLocaleString();
+      vPill.textContent = ok ? 'VERIFIED' : 'INVALID';
+      vPill.className = 'pill ' + (ok ? 's-Rented' : 's-Sold');
+      dNote.textContent = ok ? 'Checksum matched. Scan QR to verify online.' : 'Warning: Parameters tampered.';
       const url = buildUrl(r);
-      rUrl.textContent = url;
-      qr.innerHTML = '';
-      new QRCode(qr, { text: url, width: 124, height: 124 });
+      dUrl.textContent = url;
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, { text: url, width: 128, height: 128 });
+      const wa = r.phone.replace(/\D/g, '').replace(/^0/, '92');
+      waShare.href = `https://wa.me/${wa}?text=${encodeURIComponent(`Polaris Properties Receipt ${r.id} — PKR ${Number(r.amt).toLocaleString()}. Verify: ${url}`)}`;
     }
 
-    payForm.addEventListener('submit', (e) => {
+    recForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const r = {
-        id: 'PP-PAY-' + String(Date.now()).slice(-6),
-        client: cName.value.trim(),
-        phone: cPhone.value.trim(),
-        purpose: cPurpose.value.trim(),
-        mode: cMode.value,
-        amt: Number(cAmt.value),
-        date: cDate.value
+        id: 'PP-' + String(Date.now()).slice(-6),
+        client: rClient.value.trim(), phone: rPhone.value.trim(),
+        purpose: rPurpose.value.trim(), mode: rMode.value,
+        amt: Number(rAmt.value), bal: Number(rBal.value || 0), date: rDate.value
       };
-      const recs = STORE.get('recs');
-      recs.unshift(r);
-      STORE.set('recs', recs);
-
-      const led = STORE.get('led');
-      led.unshift({ date: r.date, type: 'IN', desc: `${r.id} - ${r.client} (${r.purpose})`, amt: r.amt });
-      STORE.set('led', led);
-
-      renderRecs();
-      renderLedger();
-      renderSlip(r, true);
-      payForm.reset();
-      cDate.value = today();
+      const list = DB.get('recs'); list.unshift(r); DB.set('recs', list);
+      const led = DB.get('led'); led.unshift({ date: r.date, type: 'IN', desc: `${r.id} · ${r.client} (${r.purpose})`, amt: r.amt }); DB.set('led', led);
+      renderRecs(); renderLedger(); renderReceipt(r, true);
+      recForm.reset(); rDate.value = today();
     });
 
     function renderRecs() {
-      const recs = STORE.get('recs');
-      recBody.innerHTML = recs.map((r, i) => `
+      const list = DB.get('recs');
+      recTable.innerHTML = list.map((r, i) => `
         <tr>
-          <td><strong>${r.id}</strong></td>
-          <td>${r.client}</td>
-          <td>${Number(r.amt).toLocaleString()}</td>
-          <td><button class="btn btn-sm btn-ok" type="button" onclick="viewRec(${i})">Open</button></td>
+          <td><strong>${r.id}</strong></td><td>${r.client}</td>
+          <td>${Number(r.amt).toLocaleString()}</td><td>${Number(r.bal || 0).toLocaleString()}</td>
+          <td><button class="btn btn-soft btn-xs" type="button" onclick="openRec(${i})">Open</button></td>
         </tr>
       `).join('');
     }
-    window.viewRec = (i) => renderSlip(STORE.get('recs')[i], true);
+    window.openRec = (i) => renderReceipt(DB.get('recs')[i], true);
+
+    // Contacts
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const list = DB.get('cts');
+      list.unshift({ role: ctRole.value, name: ctName.value.trim(), phone: ctPhone.value.trim(), area: ctArea.value.trim() });
+      DB.set('cts', list); contactForm.reset(); renderCts();
+    });
+    function renderCts() {
+      ctTable.innerHTML = DB.get('cts').map(c => `<tr><td>${c.role}</td><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.area || '-'}</td></tr>`).join('');
+    }
 
     // Ledger
     ledForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const led = STORE.get('led');
-      led.unshift({ date: lDate.value, type: lType.value, desc: lDesc.value.trim(), amt: Number(lAmt.value) });
-      STORE.set('led', led);
-      ledForm.reset();
-      lDate.value = today();
-      renderLedger();
+      const list = DB.get('led');
+      list.unshift({ date: lDate.value, type: lType.value, desc: lDesc.value.trim(), amt: Number(lAmt.value) });
+      DB.set('led', list); ledForm.reset(); lDate.value = today(); renderLedger();
     });
-
     function renderLedger() {
-      const led = STORE.get('led');
+      const list = DB.get('led');
       let inc = 0, out = 0;
-      ledBody.innerHTML = led.map(t => {
+      ledTable.innerHTML = list.map(t => {
         if (t.type === 'IN') inc += Number(t.amt); else out += Number(t.amt);
-        return `<tr><td>${t.date}</td><td><span class="badge ${t.type==='IN'?'b-rent':'b-sold'}">${t.type}</span></td><td>${t.desc}</td><td>${Number(t.amt).toLocaleString()}</td></tr>`;
+        return `<tr><td>${t.date}</td><td><span class="pill ${t.type==='IN'?'s-Rented':'s-Sold'}">${t.type}</span></td><td>${t.desc}</td><td>${Number(t.amt).toLocaleString()}</td></tr>`;
       }).join('');
-      kIn.textContent = inc.toLocaleString();
-      kOut.textContent = out.toLocaleString();
-      netBal.textContent = (inc - out).toLocaleString();
+      sIn.textContent = inc.toLocaleString(); sOut.textContent = out.toLocaleString(); netVal.textContent = (inc - out).toLocaleString();
     }
 
     function exportCSV() {
-      const led = STORE.get('led');
+      const list = DB.get('led');
       let csv = 'Date,Type,Description,Amount\n';
-      led.forEach(t => csv += `${t.date},${t.type},"${t.desc}",${t.amt}\n`);
+      list.forEach(t => csv += `${t.date},${t.type},"${t.desc}",${t.amt}\n`);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'polaris-properties-ledger.csv';
-      a.click();
+      a.download = 'polaris-properties-ledger.csv'; a.click();
     }
 
-    // Verify scanned QR URL
+    // Verify scanned QR
     const q = new URLSearchParams(location.search);
     if (q.get('id')) {
       const r = {
         id: q.get('id'), client: q.get('c') || '-', phone: q.get('ph') || '-',
-        purpose: q.get('pr') || '-', mode: q.get('m') || '-', amt: Number(q.get('a') || 0), d: q.get('d') || '-'
+        purpose: q.get('pr') || '-', mode: q.get('m') || '-', amt: Number(q.get('a') || 0),
+        bal: Number(q.get('b') || 0), date: q.get('d') || '-'
       };
-      r.date = q.get('d') || '-';
-      renderSlip(r, q.get('s') === sign(r.id, r.amt, r.date));
-      openTab('receipts');
+      renderReceipt(r, q.get('s') === sign(r.id, r.amt, r.date));
+      go('receipts');
     }
 
-    renderProps();
-    renderRecs();
-    renderLedger();
+    renderProps(); renderRecs(); renderCts(); renderLedger();
   </script>
 </body>
 </html>
